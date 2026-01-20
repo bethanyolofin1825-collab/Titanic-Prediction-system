@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Titanic Survival Prediction</title>
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+    <header>
+        <h1>Titanic Survival Prediction System</h1>
+        <p>Enter passenger details to predict survival outcome</p>
+    </header>
+
+    <div class="container">
+        <form id="predictionForm">
+            <label for="pclass">Pclass (1, 2, 3)</label>
+            <input type="number" id="pclass" name="pclass" min="1" max="3" value="3" required>
+
+            <label for="sex">Sex (Male=1, Female=0)</label>
+            <input type="number" id="sex" name="sex" min="0" max="1" value="1" required>
+
+            <label for="age">Age</label>
+            <input type="number" id="age" name="age" min="0" max="120" value="30" required>
+
+            <label for="fare">Fare</label>
+            <input type="number" id="fare" name="fare" step="0.1" value="32.2" required>
+
+            <label for="embarked">Embarked (C=0, Q=1, S=2)</label>
+            <input type="number" id="embarked" name="embarked" min="0" max="2" value="0" required>
+
+            <button type="button" onclick="predictSurvival()">Predict Survival</button>
+        </form>
+
+        <div class="result" id="result"></div>
+    </div>
+
+    <script>
+        async function predictSurvival() {
+            const pclass = document.getElementById("pclass").value;
+            const sex = document.getElementById("sex").value;
+            const age = document.getElementById("age").value;
+            const fare = document.getElementById("fare").value;
+            const embarked = document.getElementById("embarked").value;
+
+            // Call Gradio backend if hosted
+            const response = await fetch("/predict", {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify({
+                    pclass: parseFloat(pclass),
+                    sex: parseFloat(sex),
+                    age: parseFloat(age),
+                    fare: parseFloat(fare),
+                    embarked: parseFloat(embarked)
+                })
+            });
+
+            const data = await response.json();
+            document.getElementById("result").innerText = data.prediction;
+        }
+    </script>
+</body>
+</html>
